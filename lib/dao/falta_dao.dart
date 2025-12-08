@@ -1,4 +1,3 @@
-// lib/dao/falta_dao.dart
 import 'package:sqflite/sqflite.dart';
 import '../database/app_database.dart';
 import '../models/falta.dart';
