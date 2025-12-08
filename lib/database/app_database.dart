@@ -22,7 +22,6 @@ class AppDatabase {
       path,
       version: 1,
       onConfigure: (db) async {
-        // MUITO IMPORTANTE — habilita foreign keys
         await db.execute("PRAGMA foreign_keys = ON");
       },
       onCreate: _createDB,
@@ -30,7 +29,6 @@ class AppDatabase {
   }
 
   Future _createDB(Database db, int version) async {
-    // TABELA DISCIPLINAS
     await db.execute('''
       CREATE TABLE disciplinas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,7 +39,6 @@ class AppDatabase {
       );
     ''');
 
-    // TABELA FALTAS (com FOREIGN KEY)
     await db.execute('''
       CREATE TABLE faltas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
