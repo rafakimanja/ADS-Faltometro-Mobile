@@ -33,9 +33,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
     setState(() {});
   }
 
-  // ------------------------------------------------------
-  // EXCLUIR DISCIPLINA
-  // ------------------------------------------------------
   void abrirDialogExcluirDisciplina() {
     if (disciplina == null) return;
 
@@ -48,17 +45,15 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
         actions: [
           TextButton(
             onPressed: () async {
-              // Exclui todas as faltas relacionadas
+              
               for (var f in faltas) {
                 await faltaDao.delete(f.id!);
               }
 
-              // Exclui a disciplina
               await disciplinaDao.delete(disciplina!.id!);
-
-              // Fecha diálogo e retorna para HomePage
-              Navigator.pop(context); // fecha diálogo
-              Navigator.pop(context, true); // volta para HomePage
+              
+              Navigator.pop(context); 
+              Navigator.pop(context, true); 
             },
             child: const Text("Confirmar", style: TextStyle(color: Colors.red)),
           ),
@@ -71,9 +66,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
     );
   }
 
-  // ------------------------------------------------------
-  // EDITAR DISCIPLINA
-  // ------------------------------------------------------
   void abrirDialogEditarDisciplina() {
     if (disciplina == null) return;
 
@@ -186,9 +178,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
     );
   }
 
-  // ------------------------------------------------------
-  // EDITAR FALTA
-  // ------------------------------------------------------
   void abrirDialogEditarFalta(Falta f) {
     TextEditingController dataController =
     TextEditingController(text: DateFormat("dd/MM/yy").format(f.data));
@@ -284,9 +273,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
     );
   }
 
-  // ------------------------------------------------------
-  // EXCLUIR FALTA
-  // ------------------------------------------------------
   void abrirDialogExcluir(Falta f) {
     showDialog(
       context: context,
@@ -311,9 +297,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
     );
   }
 
-  // ------------------------------------------------------
-  // WIDGET CLICÁVEL
-  // ------------------------------------------------------
   Widget buildField(String label, String value) {
     return InkWell(
       onTap: abrirDialogEditarDisciplina,
@@ -333,9 +316,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
     );
   }
 
-  // ------------------------------------------------------
-  // TELA PRINCIPAL
-  // ------------------------------------------------------
   @override
   Widget build(BuildContext context) {
     if (disciplina == null) {
@@ -361,9 +341,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
           buildField("Qtd. Aulas", disciplina!.aulas.toString()),
           buildField("Qtd. Períodos", disciplina!.creditos.toString()),
           const SizedBox(height: 10),
-          //-----------------------------------------------
-          // TÍTULO LISTA DE FALTAS
-          //-----------------------------------------------
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             color: Colors.black12,
@@ -380,9 +357,6 @@ class _DisciplinaPageState extends State<DisciplinaPage> {
               ],
             ),
           ),
-          //-----------------------------------------------
-          // LISTA DE FALTAS
-          //-----------------------------------------------
           Expanded(
             child: ListView.builder(
               itemCount: faltas.length,
