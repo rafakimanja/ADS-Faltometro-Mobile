@@ -52,26 +52,4 @@ class DisciplinaDao {
       whereArgs: [id],
     );
   }
-
-  /// Conta quantas disciplinas existem
-  Future<int> count() async {
-    final db = await AppDatabase.instance.database;
-
-    final res = await db.rawQuery("SELECT COUNT(*) as total FROM disciplinas");
-    return Sqflite.firstIntValue(res) ?? 0;
-  }
-
-  /// Busca disciplinas que contenham um texto (para filtros e buscas)
-  Future<List<Disciplina>> search(String text) async {
-    final db = await AppDatabase.instance.database;
-
-    final result = await db.query(
-      'disciplinas',
-      where: 'titulo LIKE ? OR sigla LIKE ?',
-      whereArgs: ['%$text%', '%$text%'],
-      orderBy: 'titulo ASC',
-    );
-
-    return result.map((e) => Disciplina.fromMap(e)).toList();
-  }
 }
