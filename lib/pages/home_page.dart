@@ -3,8 +3,6 @@ import '../widgets/custom_appbar.dart';
 import '../dao/disciplina_dao.dart';
 import '../dao/falta_dao.dart';
 import '../models/disciplina.dart';
-import '../models/falta.dart';
-import 'disciplinas_page.dart';
 import 'disciplina_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -14,7 +12,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final DisciplinaDao _disciplinaDao = DisciplinaDao();
   final FaltaDao _faltaDao = FaltaDao();
 
@@ -24,7 +22,22 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     carregarDados();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Recarrega quando o app volta a ficar ativo
+    if (state == AppLifecycleState.resumed) {
+      carregarDados();
+    }
   }
 
   void refresh() => carregarDados();
@@ -49,7 +62,7 @@ class _HomePageState extends State<HomePage> {
   String calcularPorcentagem(Disciplina d) {
     final totalFaltas = faltasPorDisciplina[d.id ?? 0] ?? 0;
 
-    final totalPeriodos = d.aulas * d.creditos; // total de períodos possíveis
+    final totalPeriodos = d.aulas * d.creditos;
     if (totalPeriodos == 0) return "0%";
 
     final periodosValidos = totalPeriodos - totalFaltas;
@@ -58,12 +71,9 @@ class _HomePageState extends State<HomePage> {
     return "${(presenca * 100).toStringAsFixed(0)}%";
   }
 
-
   Widget buildCard(Disciplina d, String porcentagem, VoidCallback onTap) {
-    // Converte a porcentagem para número
     final int pct = int.tryParse(porcentagem.replaceAll('%', '')) ?? 0;
 
-    // Define a cor com base nas faixas corretas
     final Color cor = (pct >= 91)
         ? Colors.blue
         : (pct >= 81)
@@ -106,7 +116,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -114,11 +123,17 @@ class _HomePageState extends State<HomePage> {
       body: RefreshIndicator(
         onRefresh: carregarDados,
         child: disciplinas.isEmpty
-            ? const Center(
-          child: Text(
-            "Nenhuma disciplina cadastrada",
-            style: TextStyle(fontSize: 20),
-          ),
+            ? ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            SizedBox(height: 250),
+            Center(
+              child: Text(
+                "Nenhuma disciplina cadastrada",
+                style: TextStyle(fontSize: 20),
+              ),
+            ),
+          ],
         )
             : ListView(
           children: disciplinas.map((d) {
@@ -130,7 +145,6 @@ class _HomePageState extends State<HomePage> {
                   builder: (_) => DisciplinaPage(id: d.id!),
                 ),
               );
-              // Atualiza ao voltar da tela de disciplina
               carregarDados();
             });
           }).toList(),

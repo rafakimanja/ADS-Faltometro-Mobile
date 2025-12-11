@@ -25,6 +25,9 @@ class AppDatabase {
         await db.execute("PRAGMA foreign_keys = ON");
       },
       onCreate: _createDB,
+      onOpen: (db) async {
+        await Future.delayed(const Duration(milliseconds: 30));
+      },
     );
   }
 
